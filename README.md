@@ -65,7 +65,7 @@ using (var named = doc.On(events, "onreadystatechange", (ComValue[] args) => {
 从可信的 `.tlb` 或带类型库资源的 `.dll`、`.ocx`、`.exe` 读取分发接口。`LoadTypeLibEx` 使用 `REGKIND_NONE`，不注册文件。先列出接口，再选择一个生成到新文件。
 
 ```powershell
-build/zanc.exe packages/Zan.Com/tools/ImportCom.zan --auto-stdlib -o build/import-com.exe
+build/zanc.exe .zan-packages/Zan.Com/tools/ImportCom.zan --auto-stdlib -o build/import-com.exe
 build/import-com.exe "$env:SystemRoot\System32\scrrun.dll"
 build/import-com.exe "$env:SystemRoot\System32\scrrun.dll" IDictionary build/DispatchIDictionary.zan
 ```
