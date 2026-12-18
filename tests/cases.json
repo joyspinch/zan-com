@@ -1,0 +1,7 @@
+{
+  "com_automation": {
+    "arc": true,
+    "out": "tests/conformance/com_automation.out",
+    "src": "tests/conformance/com_automation.zan"
+  }
+}
