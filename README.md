@@ -1,6 +1,6 @@
 # Zan.Com
 
-Windows 64 位 COM 自动化。基础调用使用 `using Zan.Com;`，事件和类型库分别按需导入 `Zan.Com.Events` 与 `Zan.Com.TypeLib`。不依赖 GUI。可视控件见 [Zan.Gui.ActiveX](../Zan.Gui.ActiveX/README.md)。
+Windows 64 位 COM 自动化。基础调用使用 `using Zan.Com;`，事件和类型库分别按需导入 `Zan.Com.Events` 与 `Zan.Com.TypeLib`。不依赖 GUI。可视控件见 `Zan.Gui.ActiveX` (`github:joyspinch/zan-gui-activex`: `README.md`)。
 
 ## 调用方法与属性
 
@@ -20,7 +20,7 @@ class Program {
 }
 ```
 
-从仓库根目录运行 [完整示例](../../examples/activex/DictionaryDemo.zan)。
+从仓库根目录运行 `完整示例` (`github:joyspinch/zan-lang`: `examples/activex/DictionaryDemo.zan`)。
 
 ```powershell
 build/zanc.exe examples/activex/DictionaryDemo.zan --auto-stdlib -o build/dictionary.exe
@@ -46,7 +46,7 @@ using (var doc = ComObject.Create("Msxml2.DOMDocument.6.0")) {
 }
 ```
 
-导入 `Zan.Com.Events`。`Changed` 的签名为 `static void Changed(int id, ComValue[] args)`。传入厂商声明的 **事件分发接口 IID**，不能传普通方法接口 IID。回调参数按声明顺序排列，回调结束后自动释放，处理器抛出的异常可通过 `LastError` 查看。仅支持回到订阅 STA 的 IDispatch 连接点，不支持原生自定义 vtable 事件、跨线程直接回调或可写的取消参数。先释放订阅再关闭事件源。见 [MSXML 测试](../../tests/conformance/com_automation.zan)。
+导入 `Zan.Com.Events`。`Changed` 的签名为 `static void Changed(int id, ComValue[] args)`。传入厂商声明的 **事件分发接口 IID**，不能传普通方法接口 IID。回调参数按声明顺序排列，回调结束后自动释放，处理器抛出的异常可通过 `LastError` 查看。仅支持回到订阅 STA 的 IDispatch 连接点，不支持原生自定义 vtable 事件、跨线程直接回调或可写的取消参数。先释放订阅再关闭事件源。见 `MSXML 测试` (`github:joyspinch/zan-lang`: `tests/conformance/com_automation.zan`)。
 
 如果已知类型库路径和事件接口名，还可导入 `Zan.Com.Events.Named`、`Zan.Com.TypeLib`，按事件名订阅。接口描述可复用。
 
