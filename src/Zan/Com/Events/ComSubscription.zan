@@ -145,7 +145,14 @@ public class ComSubscription : IDisposable {
             s.LastError = e.Message;
             return Com.Fail();
         } finally {
-            for (int i = 0; i < count; i++) { if (args[i] != null) { args[i].Dispose(); } }
+            for (int i = 0; i < count; i++) {
+                if (args[i] != null) {
+                    try { args[i].Dispose(); }
+                    catch (Exception de) {
+                        if (s.LastError == null || s.LastError.Length == 0) { s.LastError = de.Message; }
+                    }
+                }
+            }
             s.Drop();
         }
         #else
