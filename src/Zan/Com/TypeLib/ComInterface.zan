@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 namespace Zan.Com.TypeLib;
 
 public class ComInterface {
@@ -15,28 +16,37 @@ public class ComInterface {
     // Treat metadata names as data. Emit only ASCII identifiers and numeric
     // DISPIDs. Prefixing avoids clashes with keywords and COM object methods.
     private static string Identifier(string name) {
-        string s = "";
+        if (name == null || name.Length == 0) { return "Unnamed"; }
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < name.Length; i++) {
-            int c = name[i];
+            int c = name[i] & 255;
             if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) {
-                s = s + name.Substring(i, 1);
-            } else { s = s + "X" + Convert.ToString(c & 255); }
+                sb.Append(name.Substring(i, 1));
+            } else {
+                sb.Append("X");
+                sb.Append(Convert.ToString(c));
+            }
         }
-        return s;
+        return sb.ToString();
     }
     public string Generate() {
         string cls = "Dispatch" + Identifier(Name);
-        string code = "using System;\nusing Zan.Com;\n\npublic class " + cls + " {\n";
-        code += "    private ComObject target;\n    public " + cls + "(ComObject obj) { target = obj; }\n";
-        List<string> seen = new List<string>();
+        StringBuilder code = new StringBuilder();
+        code.Append("using System;\nusing Zan.Com;\n\npublic class ");
+        code.Append(cls);
+        code.Append(" {\n    private ComObject target;\n    public ");
+        code.Append(cls);
+        code.Append("(ComObject obj) { target = obj; }\n");
+        HashSet<string> seen = new HashSet<string>();
         for (int i = 0; i < Members.Count; i++) {
             ComMember m = Members[i];
             string prefix = m.Flags == 2 ? "Get" : (m.Flags == 4 ? "Set" : (m.Flags == 8 ? "SetRef" : "Call"));
             string method = prefix + Identifier(m.Name);
-            while (seen.Contains(method)) { method += "Next"; }
+            while (seen.Contains(method)) { method = method + "Next"; }
             seen.Add(method);
-            code += m.Generate(method);
+            code.Append(m.Generate(method));
         }
-        return code + "}\n";
+        code.Append("}\n");
+        return code.ToString();
     }
 }

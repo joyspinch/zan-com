@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 namespace Zan.Com.TypeLib;
 
 public class ComMember {
@@ -19,22 +20,23 @@ public class ComMember {
     }
     internal string Generate(string method) {
         string ret = Flags == 4 || Flags == 8 ? "void" : ZanType(ReturnType);
-        string signature = "";
-        string values = "";
-        for (int i = 0; i < Parameters.Length; i++) {
-            if (i != 0) { signature += ", "; values += ", "; }
+        int paramCount = Parameters != null ? Parameters.Length : 0;
+        StringBuilder sigSb = new StringBuilder();
+        StringBuilder valSb = new StringBuilder();
+        for (int i = 0; i < paramCount; i++) {
+            if (i != 0) { sigSb.Append(", "); valSb.Append(", "); }
             string arg = "p" + Convert.ToString(i);
             string t = ZanType(Parameters[i]);
-            if (t == "void" || i >= Parameters.Length - Optional) { t = "ComValue"; }
-            signature += t + " " + arg;
-            if (t == "ComObject") { values += "ComValue.Object(" + arg + ")"; }
-            else if (t == "string") { values += "ComValue.Text(" + arg + ")"; }
-            else if (t == "bool") { values += "ComValue.Bool(" + arg + ")"; }
-            else if (t == "int") { values += "ComValue.Int(" + arg + ")"; }
-            else if (t == "double") { values += "ComValue.Number(" + arg + ")"; }
-            else { values += arg; }
+            if (t == "void" || i >= paramCount - Optional) { t = "ComValue"; }
+            sigSb.Append(t); sigSb.Append(" "); sigSb.Append(arg);
+            if (t == "ComObject") { valSb.Append("ComValue.Object("); valSb.Append(arg); valSb.Append(")"); }
+            else if (t == "string") { valSb.Append("ComValue.Text("); valSb.Append(arg); valSb.Append(")"); }
+            else if (t == "bool") { valSb.Append("ComValue.Bool("); valSb.Append(arg); valSb.Append(")"); }
+            else if (t == "int") { valSb.Append("ComValue.Int("); valSb.Append(arg); valSb.Append(")"); }
+            else if (t == "double") { valSb.Append("ComValue.Number("); valSb.Append(arg); valSb.Append(")"); }
+            else { valSb.Append(arg); }
         }
-        string args = Parameters.Length == 0 ? "null" : "new ComValue[] { " + values + " }";
+        string args = paramCount == 0 ? "null" : "new ComValue[] { " + valSb.ToString() + " }";
         string call = "target.InvokeId(" + Convert.ToString(Id) + ", " + Convert.ToString(Flags) + ", " + args + ")";
         string body = "return " + call + ";";
         if (ret == "void") { body = call + ".Dispose();"; }
@@ -43,6 +45,6 @@ public class ComMember {
             if (ret == "ComObject") { read = "TakeObject"; }
             body = "using (var v = " + call + ") { return v." + read + "(); }";
         }
-        return "    public " + ret + " " + method + "(" + signature + ") { " + body + " }\n";
+        return "    public " + ret + " " + method + "(" + sigSb.ToString() + ") { " + body + " }\n";
     }
 }
