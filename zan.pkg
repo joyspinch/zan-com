@@ -3,7 +3,7 @@ namespace_root = "Zan.Com"
 version = "1.0.0"
 description = "Windows COM Automation and ActiveX integration for Zan"
 author = "Zan Team"
-license = "MIT"
+license = "LicenseRef-Zan-MIT-Custom"
 capabilities = ["Native"]
 
 [dependencies]
