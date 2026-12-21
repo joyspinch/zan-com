@@ -157,3 +157,10 @@ public class ComObject : IDisposable {
         using (var value = InvokeId(MemberId(name), 1, args)) { return value.TakeObject(); }
     }
 }
+
+internal delegate int DispatchInvokeFn(nint self, int dispid, nint riid,
+                                     int lcid, int flags, nint parameters,
+                                     nint result, nint excep, nint argerr);
+
+internal delegate int GetIdsOfNamesFn(nint self, nint riid, nint names,
+                                    int count, int lcid, nint dispids);
