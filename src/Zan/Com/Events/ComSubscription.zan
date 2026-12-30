@@ -13,12 +13,12 @@ public class ComSubscription : IDisposable {
     private nint eventId;
     private nint dispatchId;
     private nint unknownId;
-    private ComVtbl sink;
-    private Action<int, ComValue[]> callback;
+    private ComVtbl? sink;
+    private Action<int, ComValue[]>? callback;
     private bool active;
     public string LastError = "";
     [ThreadStatic]
-    private static List<ComSubscription> subscriptions;
+    private static List<ComSubscription>? subscriptions;
 
     private ComSubscription() { }
     public static ComSubscription Subscribe(ComObject source, string iid, Action<int, ComValue[]> handler) {
@@ -60,32 +60,32 @@ public class ComSubscription : IDisposable {
     private int slot = -1;
     private void BuildSink() {
         sink = ComVtbl.Create(7);
-        sink.Add((nint)ComSubscription.Query);
-        sink.Add((nint)ComSubscription.AddRef);
-        sink.Add((nint)ComSubscription.Release);
-        sink.Add((nint)ComSubscription.TypeCount);
-        sink.Add((nint)ComSubscription.TypeInfo);
-        sink.Add((nint)ComSubscription.Lookup);
-        sink.Add((nint)ComSubscription.Receive);
-        sink.Build();
+        sink!.Add((nint)ComSubscription.Query);
+        sink!.Add((nint)ComSubscription.AddRef);
+        sink!.Add((nint)ComSubscription.Release);
+        sink!.Add((nint)ComSubscription.TypeCount);
+        sink!.Add((nint)ComSubscription.TypeInfo);
+        sink!.Add((nint)ComSubscription.Lookup);
+        sink!.Add((nint)ComSubscription.Receive);
+        sink!.Build();
         if (subscriptions == null) { subscriptions = new List<ComSubscription>(); }
         int index = 0;
-        while (index < subscriptions.Count && subscriptions[index] != null) { index++; }
-        if (index == subscriptions.Count) { subscriptions.Add(this); }
+        while (index < subscriptions!.Count && subscriptions[index] != null) { index++; }
+        if (index == subscriptions!.Count) { subscriptions!.Add(this); }
         else { subscriptions[index] = this; }
         slot = index;
-        sink.SetState(index);
+        sink!.SetState(index);
     }
-    private static ComSubscription Find(nint self) {
+    private static ComSubscription? Find(nint self) {
         int index = ComVtbl.State(self);
         if (subscriptions == null || index < 0 || index >= subscriptions.Count) { return null; }
         ComSubscription s = subscriptions[index];
-        return s != null && s.sink.obj == self ? s : null;
+        return s != null && s.sink!.obj == self ? s : null;
     }
     private static int Query(nint self, nint iid, nint result) {
         if (result == 0) { return -2147467261; }
         Marshal.WriteIntPtr(result, 0);
-        ComSubscription s = Find(self);
+        ComSubscription? s = Find(self);
         if (s == null || iid == 0 || (NativeMemory.Compare(s.eventId, iid, 16) != 0
             && NativeMemory.Compare(s.dispatchId, iid, 16) != 0
             && NativeMemory.Compare(s.unknownId, iid, 16) != 0)) { return -2147467262; }
@@ -94,12 +94,12 @@ public class ComSubscription : IDisposable {
         return 0;
     }
     private static int AddRef(nint self) {
-        ComSubscription s = Find(self);
+        ComSubscription? s = Find(self);
         if (s == null) { return 0; }
         s.refs++; return s.refs;
     }
     private static int Release(nint self) {
-        ComSubscription s = Find(self);
+        ComSubscription? s = Find(self);
         return s == null ? 0 : s.Drop();
     }
     private int Drop() {
@@ -107,10 +107,10 @@ public class ComSubscription : IDisposable {
         if (refs == 0) {
             if (slot >= 0) {
                 subscriptions[slot] = null;
-                while (subscriptions.Count > 0 && subscriptions[subscriptions.Count - 1] == null) {
-                    subscriptions.RemoveAt(subscriptions.Count - 1);
+                while (subscriptions!.Count > 0 && subscriptions[subscriptions!.Count - 1] == null) {
+                    subscriptions!.RemoveAt(subscriptions!.Count - 1);
                 }
-                if (subscriptions.Count == 0) { subscriptions = null; }
+                if (subscriptions!.Count == 0) { subscriptions = null; }
             }
             if (sink != null) { sink.Destroy(); }
             if (eventId != 0) { Com.FreeGuid(eventId); }

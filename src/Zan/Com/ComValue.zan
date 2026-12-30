@@ -7,10 +7,10 @@ public class ComValue : IDisposable {
     internal int tag;
     internal long integer;
     internal double number;
-    internal string text;
-    internal ComObject dispatch;
+    internal string text = "";
+    internal ComObject? dispatch;
     internal bool ownsDispatch;
-    internal ComValue[] items;
+    internal ComValue[] items = new ComValue[0];
 
     public int Type { get { return tag; } }
     public static ComValue Empty() { return new ComValue(); }
@@ -60,13 +60,13 @@ public class ComValue : IDisposable {
         if (items == null) { throw new InvalidOperationException("Expected COM array"); }
         return items;
     }
-    public ComObject TakeObject() {
+    public ComObject? TakeObject() {
         if (dispatch == null || !ownsDispatch) { throw new InvalidOperationException("Expected COM object result"); }
         ownsDispatch = false;
         return dispatch;
     }
     public void Dispose() {
-        if (ownsDispatch) { dispatch.Dispose(); ownsDispatch = false; }
+        if (ownsDispatch) { dispatch!.Dispose(); ownsDispatch = false; }
         if (items != null && ownsItems) {
             for (int i = 0; i < items.Length; i++) { if (items[i] != null) { items[i].Dispose(); } }
             ownsItems = false;

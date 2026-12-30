@@ -3,11 +3,11 @@ using System.Text;
 namespace Zan.Com.TypeLib;
 
 public class ComMember {
-    public string Name;
+    public string Name = "";
     public int Id;
     public int Flags;
     public int ReturnType;
-    public int[] Parameters;
+    public int[] Parameters = new int[0];
     public int Optional;
     private static string ZanType(int tag) {
         if (tag == 3 || tag == 2 || tag == 22) { return "int"; }

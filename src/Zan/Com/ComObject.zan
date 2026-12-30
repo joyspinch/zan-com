@@ -150,10 +150,10 @@ public class ComObject : IDisposable {
     public string GetString(string name) { using (var value = Get(name)) { return value.AsString(); } }
     public int GetInt(string name) { using (var value = Get(name)) { return value.AsInt(); } }
     public bool GetBool(string name) { using (var value = Get(name)) { return value.AsBool(); } }
-    public ComObject GetObject(string name, params ComValue[] args) {
+    public ComObject? GetObject(string name, params ComValue[] args) {
         using (var value = InvokeId(MemberId(name), 2, args)) { return value.TakeObject(); }
     }
-    public ComObject CallObject(string name, params ComValue[] args) {
+    public ComObject? CallObject(string name, params ComValue[] args) {
         using (var value = InvokeId(MemberId(name), 1, args)) { return value.TakeObject(); }
     }
 }

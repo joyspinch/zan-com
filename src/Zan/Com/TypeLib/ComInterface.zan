@@ -4,8 +4,8 @@ using System.Text;
 namespace Zan.Com.TypeLib;
 
 public class ComInterface {
-    public string Name;
-    public string Iid;
+    public string Name = "";
+    public string Iid = "";
     public List<ComMember> Members = new List<ComMember>();
     public int MemberId(string name) {
         for (int i = 0; i < Members.Count; i++) {
