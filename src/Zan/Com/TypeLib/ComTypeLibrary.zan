@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Zan.Com;
 namespace Zan.Com.TypeLib;
 
 // Read-only Win64 type library importer. Read the dispatch view of dual
